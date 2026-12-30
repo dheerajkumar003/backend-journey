@@ -1,5 +1,4 @@
 import express from "express"
-import { error } from "node:console"
 const app = express()
 const PORT = Number(process.env.PORT) || 3000
 
@@ -13,6 +12,7 @@ const products = [
 ]
 
 let nextId = 6
+const CATEGORIES = ["drinks", "food"]
 
 app.get("/products", (req, res)=> {
     let result = [...products] 
@@ -62,8 +62,7 @@ app.get("/products/:id",(req, res)=> {
 // })
 app.use(express.json())
 app.post("/products", (req, res) => {
-    const CATEGORIES = ["drinks", "food"]
-    console.log("body:", req.body)
+   
     const { name, category, price } = req.body ?? {}
 
     const trimmedName = typeof name === "string" ? name.trim() : ""
@@ -72,7 +71,7 @@ app.post("/products", (req, res) => {
         return res.status(400).json({error: "name is required"})
     } 
 
-    if(!CATEGORIES?.includes?.(category)) {
+    if(!CATEGORIES.includes(category)) {
         return res.status(400).json({error: "category must be drinks or food"})
     }
 
@@ -81,7 +80,7 @@ app.post("/products", (req, res) => {
     }
     const product = {
         id: nextId++,
-        name: name.trim(),
+        name: trimmedName,
         category,
         price,
         tags: [],
@@ -89,7 +88,7 @@ app.post("/products", (req, res) => {
     products.push(product)
 
 
-    res.status(201).json({ name, category, price })
+    res.status(201).json(product)
 })
 
 app.use((req, res)=> {
