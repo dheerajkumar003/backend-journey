@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "node --watch server.js",
-    "products": "node --watch products.js"
+    "products": "node --watch products.js",
+    "router": "node --watch router/server.js"
   },
   "keywords": [],
   "author": "",

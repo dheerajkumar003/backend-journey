@@ -67,6 +67,7 @@ app.post("/products", (req, res) => {
 
     const trimmedName = typeof name === "string" ? name.trim() : ""
 
+
     if(trimmedName.length === 0) {
         return res.status(400).json({error: "name is required"})
     } 
@@ -86,7 +87,6 @@ app.post("/products", (req, res) => {
         tags: [],
     }
     products.push(product)
-
 
     res.status(201).json(product)
 })
