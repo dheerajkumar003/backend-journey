@@ -1,10 +1,16 @@
 import express from "express"
 import healthRouter from "./routes/health.js"
 import productsRouter from "./routes/products.js"
+import { logger } from "./middleware/logger.js"
+import { requestId } from "./middleware/requestId.js"
 
 const PORT = Number(process.env.PORT) || 3000
 
 const app = express()
+
+app.use(requestId)
+
+app.use(logger)
 
 app.use(express.json())
 

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --watch server.js",
     "products": "node --watch products.js",
-    "router": "node --watch router/server.js"
+    "router": "node --watch --env-file=.env router/server.js"
   },
   "keywords": [],
   "author": "",

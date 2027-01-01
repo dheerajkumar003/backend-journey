@@ -1,5 +1,7 @@
 import { Router } from "express";
-import { products, CATEGORIES, addProduct } from "../data/products.js";
+import { products, addProduct } from "../data/products.js";
+import { requireApiKey } from "../middleware/requireApiKey.js"
+import { validateProduct } from "../middleware/validateProduct.js"
 
 const router = Router()
 
@@ -51,25 +53,8 @@ router.get("/:id", (req, res)=> {
 
 })
 
-router.post("/", (req, res)=> {
-    const {name, category, price} = req.body ?? {}
-
-    const trimmedName = typeof name === "string" ? name.trim() : ""
-    
-    if(trimmedName.length === 0) {
-        return res.status(400).json({error: "name is required"})
-    }
-
-    if(!CATEGORIES.includes(category)) {
-        return res.status(400).json({error: "category must be drinks or food"})
-    }
-
-    if(typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
-        return res.status(400).json({error: "price must be a positive number"})
-    }
-
-    const product = addProduct({name:trimmedName, category, price})
-
+router.post("/", requireApiKey, validateProduct, (req, res)=> {
+    const product = addProduct(req.product)
     res.status(201).json(product)
 })
 
