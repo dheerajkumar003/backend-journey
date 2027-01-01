@@ -22,7 +22,7 @@
 | --- | --- | --- | --- | --- |
 | 0 · JS + HTTP refresher | 1 | Done | Promise playground | exercises/week-01 |
 | 1 · Node.js fundamentals | 2–3 | Done (1a README unfilled · 1b RN client deferred) | 1a Asset Audit CLI · 1b App Config Server | projects/01-asset-audit-cli · projects/02-app-config-server |
-| 2 · Express fundamentals | 4–5 | In progress (Week 4 Day 3 done) | 2a Notes API · 2b Recipes API + RN client | exercises/week-04 |
+| 2 · Express fundamentals | 4–5 | In progress (Week 4 Day 4 done) | 2a Notes API · 2b Recipes API + RN client | exercises/week-04 |
 | 3 · TypeScript, validation, errors | 6 | Not started | 2b in TypeScript + Zod | |
 | 4 · PostgreSQL + Prisma | 7–9 | Not started | 3 Spendly CRUD API (first deploy) | |
 | 5 · Auth & security | 10–12 | Not started | 4 Spendly auth | |
@@ -95,6 +95,12 @@ Add a concept only when you can explain it out loud in under 2 minutes.
 | 2026-12-31 | Plain `/products` came back reordered | `products.sort()` mutates the real array | Sort the copy `result` | `.sort()` mutates |
 | 2026-12-31 | Price `-5` accepted, `0` rejected by accident | `!Number.isFinite(price \|\| price <= 0)`: bracket in the wrong place | `!Number.isFinite(price) \|\| price <= 0` | Test 0 AND negatives; a pass can be accidental |
 | 2026-12-31 | `zsh: no matches found` with curl | `?` is a zsh wildcard | Quote the URL | Quote URLs containing `?` or `&` |
+| 2027-01-01 | POST without key → 500 `res is not a function` | `res(401)` instead of `res.status(401)` | `res.status(401).json(...)` | `res` is an object; call its methods |
+| 2027-01-01 | 🔒 POST without key saved a product when `.env` wasn't loaded | `undefined != undefined` is false, so the check passed | Reject if `API_KEY` or the header is missing, use `!==` | Security checks must fail closed |
+| 2027-01-01 | No log lines for any request | `app.use(logger)` placed after the routes | Put logger at the top | Middleware runs top to bottom; a response ends the trip |
+| 2027-01-01 | Log showed `undefined` status and `NaN` ms | `req.statusCode` and `Date.now - start` | `res.statusCode` and `Date.now()` | Status belongs to `res`; call functions with `()` |
+| 2027-01-01 | Request hangs, curl times out with 0 bytes | Middleware without `next()` or a response | Call `next()` | Every middleware must call `next()` OR send a response |
+| 2027-01-01 | Always 401 even with a "key" | Sent `X-Request-Id` instead of `x-api-key` | Use the right header name | Request headers (client sends) ≠ response headers (server sends) |
 
 ---
 
@@ -116,6 +122,8 @@ Open questions to resolve later. Move to *Resolved* with the answer.
 - Q: When should I use `?.`? — A: Only when the value can really be missing (e.g. `req.body ?? {}`). Elsewhere it hides bugs.
 - Q: What is `.DS_Store`? — A: A hidden macOS Finder file. Ignore it in `.gitignore`.
 - Q: `console.log` vs `console.error`? — A: stdout vs stderr. Errors go to stderr so hosting tools can flag them.
+- Q: Should auth or validation run first? — A: Auth first. Otherwise strangers learn the validation rules, and the server does work for people who aren't allowed in.
+- Q: Why does `ps` show my server without `--watch`? — A: `--watch` starts an inner process that runs the code; only the outer one shows the flag.
 
 ---
 
@@ -220,6 +228,37 @@ Open questions to resolve later. Move to *Resolved* with the answer.
 ## Log
 
 <!-- Newest entry first. Paste a Daily entry template below and fill it in. -->
+
+### 2027-01-01 · Week 4 · Day 4 · Stage 2 — Middleware
+
+**Time:** __ min
+
+**Learned today:**
+- A middleware is `(req, res, next)`. It must either call `next()` or send a response
+- Order matters: Express runs `app.use` top to bottom and stops at the first response
+- 3 places to plug one in: app-level (`app.use`), router-level (`router.use`), route-level (`router.post("/", a, b, handler)`)
+- A middleware can add things to `req` (`req.id`, `req.product`) for later ones to use
+- The logger uses `res.on("finish")` because the status code isn't known until the response is sent
+- Security checks must fail closed; auth before validation
+
+**Built / committed:**
+- router/middleware: requestId.js, logger.js, requireApiKey.js, validateProduct.js — "Week 4 Day 4: middleware" (e62b66a)
+
+**Experiments (break it on purpose):**
+1. Removed `next()` from requestId → curl timed out with 0 bytes, no log line. Why? →
+2. Logger below the 404 → responses normal but no log lines. Why? →
+3. `validateProduct` before `requireApiKey` → 400 instead of 401 without a key. Which order is better and why? →
+
+**Confused me:**
+- Always getting 401: I sent `X-Request-Id` (a response header) instead of `x-api-key`
+
+**React Native connection:**
+- Like an axios interceptor that runs before every request; a middleware that forgets `next()` = a spinner that never stops
+
+**Log questions:**
+1. What are the two things a middleware must do, one or the other? →
+2. Why does the logger use `res.on("finish")`? →
+3. Why should `requireApiKey` run before `validateProduct`? →
 
 ### 2026-12-31 · Week 4 · Day 3 · Stage 2 — express.Router
 
