@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { notes } from "../data/notes.js";
+import { createNote, notes } from "../data/notes.js";
+import { validateNote } from "../middleware/validateNote.js";
 
 /* 
 404 - Not Found
@@ -7,6 +8,8 @@ import { notes } from "../data/notes.js";
 */
 
 const router = Router()
+
+//Get seacrh, filter, sort
 router.get("/", (req, res)=> {
     let result  = [...notes]
     const {pinned, search} = req.query
@@ -39,6 +42,7 @@ router.get("/", (req, res)=> {
     res.json({data: result, count: result.length})
 })
 
+//Get by Id
 router.get('/:id', (req, res)=> {
 
     const nId = Number(req.params.id)
@@ -51,6 +55,14 @@ router.get('/:id', (req, res)=> {
         if(!note) return  res.status(404).json({error: "note not found"})
 
         res.status(200).json(note)    
+})
+
+
+//Create
+
+router.post("/", validateNote, (req, res)=>{
+    const note = createNote(req.note)
+    res.status(201).json(note)
 })
 
 export default router 

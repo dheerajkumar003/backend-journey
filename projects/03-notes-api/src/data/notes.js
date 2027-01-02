@@ -24,3 +24,12 @@ export const notes = [
   updatedAt: "2027-03-02T10:00:00.000Z"
 },
 ]
+
+let nextId = 4
+
+export function createNote({title, body, pinned}) {
+  const now = new Date().toISOString()
+  const note = {id: nextId++, title, body, pinned, createdAt: now, updatedAt:now}
+  notes.push(note)
+  return note
+}
