@@ -29,7 +29,7 @@ app.get("/users/:id", (req, res) => {
 })
 
 app.get("/broken", async (req, res) => {
-    const data = JSON.parse("{ this is not valid json")
+    const data = JSON.parse("this is not valid json")
     res.json(data)
 })
 
